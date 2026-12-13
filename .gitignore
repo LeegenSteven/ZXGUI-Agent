@@ -1,3 +1,5 @@
 # Local experiment inputs, phone screenshots and per-run logs
 /runs/
 /tasks/expanded/__pycache__/
+/trajectory/__pycache__/
+/tasks/__pycache__/

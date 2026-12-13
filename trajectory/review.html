@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ZXGUI · 轨迹复核</title>
+<style>
+:root{font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#192b34;background:#f5f7f8;--ink:#132f3e;--muted:#536673;--line:#d6dee2;--accent:#09665d;accent-color:var(--accent);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,p,figure{margin:0}header,.row,footer,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:var(--ink);color:white;padding:12px 3vw}h1{font-size:1.34rem;font-weight:650}
+header span{color:#c4dade}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #a6b6bf;background:white;padding:6px 10px;border-radius:6px;min-width:0;max-width:100%}
+button,select{cursor:pointer}button{white-space:nowrap;font-weight:550;color:var(--ink)}
+button:hover,select:hover{border-color:var(--accent);background:#edf7f6}button:disabled{opacity:.46;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:white}button.primary:hover{background:#084f49}
+header button.primary{background:#b7eedf;color:#0d4039;border-color:transparent}header button.primary:hover{background:#d3faef}
+:focus-visible{outline:3px solid #ce7a1c;outline-offset:2px}::selection{background:#b7eedf;color:#142e31}
+.grow{flex:1}main,#empty{max-width:1620px;margin:auto;padding:18px 3vw}nav{margin-bottom:16px}
+#picker{flex:1;min-width:160px}#instruction{font-size:1.12rem;font-weight:600;max-width:80ch}
+#flags,small,.sub,figcaption{font-size:.9rem;color:var(--muted)}#flags{margin:5px 0 14px;overflow-wrap:anywhere}
+.workspace{display:grid;gap:24px;grid-template-columns:minmax(0,1.7fr) minmax(335px,1fr)}
+.viewer{min-width:0}.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#e4ebef;border-radius:10px;gap:1px}
+figure{text-align:center;padding:8px 6px;min-width:0}figcaption{margin-bottom:6px;font-weight:600}
+.frame{position:relative;display:inline-block;vertical-align:middle;max-width:100%}
+img{max-width:100%;max-height:53vh;display:block;cursor:zoom-in}
+.frame i{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #dc431f;box-shadow:0 0 0 2px white;pointer-events:none}
+.missing{display:grid;place-items:center;height:38vh;color:var(--muted);font-size:.95rem}
+#action{margin:9px 0;overflow-wrap:anywhere;font-size:.96rem}#seek{flex:1;min-width:88px;padding:0}
+aside{min-width:0;background:white;padding:18px 20px;border:1px solid var(--line);border-radius:12px}
+h2{margin:0 0 7px;font-size:1.06rem}#checks label{display:grid;grid-template-columns:minmax(0,1fr) 98px;align-items:start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+aside>.row,aside>label,footer{margin-top:12px}label{display:block}label>input,label>select,textarea{display:block;width:100%;margin-top:4px}
+#checks select{margin:0}textarea{resize:vertical;min-height:66px}#message{color:#923311;font-weight:500;min-height:24px;margin-top:10px}
+#message.ok{color:var(--accent)}dialog{max-height:96vh;max-width:96vw;padding:8px;border:0;border-radius:10px}dialog img{max-height:86vh;cursor:zoom-out}dialog::backdrop{background:#102731cc}
+[hidden]{display:none!important}
+@media(max-width:540px){header{display:grid;grid-template-columns:1fr 1fr}header h1,header span{grid-column:1/-1}header button{width:100%}}
+@media(max-width:860px){.workspace{grid-template-columns:1fr;gap:15px}main{padding:14px}header{padding:12px}aside{padding:14px}#picker{flex-basis:100%;order:-1}#scope{flex:1}#instruction{font-size:1rem}#stepbar button{padding:5px 7px}#seek{flex-basis:55px}header .grow{display:none}}
+</style>
+<header><h1>ZXGUI 轨迹复核</h1><span id="progress"></span><div class="grow"></div>
+<button id="import">导入标注</button><input type="file" id="file" accept=".json" hidden>
+<button class="primary" id="export">导出标注</button></header>
+<p id="empty" hidden>还没有可复核的轨迹。请先检查 audit.json 的缺失、阻塞和损坏记录。</p>
+<main>
+<nav><select id="scope" aria-label="复核范围"><option value="selected">抽检队列</option><option value="all">全部记录</option></select>
+<select id="picker" aria-label="选择轨迹"></select><button id="prev">上一条</button><button id="next">下一条</button></nav>
+<p id="instruction"></p><p id="flags"></p>
+<div class="workspace">
+<section class="viewer" aria-label="步骤回放">
+<div class="screens"><figure><figcaption>动作前</figcaption><div id="before"></div></figure>
+<figure><figcaption>动作后</figcaption><div id="after"></div></figure></div>
+<p id="action"></p>
+<div class="row" id="stepbar"><button id="left">上一步</button><input id="seek" aria-label="步骤" type="range" min="1" value="1"><span id="step"></span><button id="right">下一步</button></div>
+<p class="sub">点击截图放大。左右方向键切换步骤。橙圈标出单点操作位置。</p>
+</section>
+<aside>
+<h2>逐项验收</h2><details><summary class="sub">查看任务前提</summary><p id="pre" class="sub"></p></details>
+<div id="checks"></div>
+<div id="spotbox" class="row"><button id="jump">查看抽检步</button><label class="grow">前图、动作与后图对齐情况<select id="quality"><option value="">尚未复核</option><option value="aligned">对齐，含执行后无变化</option><option value="reject">错配或画面不可用</option><option value="unclear">无法确认</option></select></label></div>
+<div class="row"><label class="grow">复核结论<select id="verdict"><option value="">待判定</option><option value="pass">通过</option><option value="fail">任务失败</option><option value="blocked">环境阻塞</option><option value="unclear">证据不足</option></select></label>
+<label class="grow">证据步号<input id="evidence" placeholder="如 3, 7, 8"></label><button id="mark" style="align-self:end">记入本步</button></div>
+<div id="failure" class="row" hidden><label class="grow">首个错误<select id="error"><option value="">选择原因</option></select></label>
+<label style="width:112px">首次出错步号<input id="first" type="number" min="1"></label></div>
+<label>判定依据<textarea id="note" rows="2" placeholder="例如，撤销时间条件后，时长也被清空"></textarea></label>
+<footer><button class="primary" id="save">记录并继续</button><small>导出后才会保存到磁盘</small></footer>
+<p role="status" id="message"></p>
+</aside></div></main>
+<dialog id="zoom"><button id="close">关闭大图</button></dialog>
+<script>
+"use strict";
+const data=/*REVIEW_DATA*/;
+const $=id=>document.getElementById(id);
+const zoomImage=new Image();zoomImage.alt="放大的步骤截图";$("zoom").prepend(zoomImage);
+const rows=data.rows, byKey=new Map(rows.map(r=>[r.key,r])), labels=new Map();
+let list=[], current, pos=0, dirty=false, editing=false;
+const message=(text,ok=false)=>{$("message").textContent=text;$("message").className=ok?"ok":""};
+for(const [id,text] of Object.entries(data.errors)) $("error").add(new Option(text,id));
+function refresh(){
+  $("progress").textContent=data.run+"　已标注 "+list.filter(r=>labels.has(r.key)).length+" / "+list.length;
+  $("picker").replaceChildren(...list.map(r=>new Option((labels.has(r.key)?"已标注　":"")+r.key+"　"+r.case.app,r.key)));
+  if(current) $("picker").value=current.key;
+}
+function frame(id,name,point){
+  const box=$(id);box.replaceChildren();
+  if(!name){box.className="missing";box.textContent=id==="after"&&current.steps[pos]?.action==="COMPLETE"?"结束信号，无后图":"没有可用截图";return}
+  box.className="frame";
+  const img=new Image();img.alt=id==="before"?"操作前截图":"操作后截图";
+  img.src="./"+current.key+"/"+name;img.tabIndex=0;
+  img.onerror=()=>{box.className="missing";box.textContent="无法读取本地截图"};
+  img.onclick=()=>{zoomImage.src=img.src;$("zoom").showModal()};
+  img.onkeydown=e=>{if(e.key==="Enter")img.click()};box.append(img);
+  if(Array.isArray(point)&&point.length===2&&point.every(x=>Number.isFinite(x)&&x>=0&&x<=1000)){
+    const pin=document.createElement("i");pin.style.left=point[0]/10+"%";pin.style.top=point[1]/10+"%";box.append(pin);
+  }
+}
+function showStep(index){
+  const count=current.steps.length;pos=Math.max(0,Math.min(count-1,index));const s=current.steps[pos];
+  $("seek").max=Math.max(count,1);$("seek").value=pos+1;$("seek").disabled=count<2;
+  $("step").textContent=(count?pos+1:0)+" / "+count;$("left").disabled=!pos;$("right").disabled=pos>=count-1;$("mark").disabled=!count;
+  frame("before",s?.before,s?.params?.point);frame("after",s?.after);
+  $("action").textContent=s?[s.action,JSON.stringify(s.params),...(Object.keys(s.events).length?[JSON.stringify(s.events)]:[]),...s.errors,...s.alerts].join("　"):"无决策记录，请说明阻塞原因或缺失证据。";
+}
+function openRow(r){
+  current=r;editing=false;refresh();message("");
+  $("prev").disabled=r===list[0];$("next").disabled=r===list[list.length-1];
+  $("instruction").textContent=r.case.instruction;$("pre").textContent=r.case.precondition;
+  $("flags").textContent=[r.key,r.exit==="agent_completed"?"Agent 自报完成":r.exit,...r.flags.filter(x=>x!==r.exit)].join("　");
+  const saved=labels.get(r.key)||{};
+  $("checks").replaceChildren(...r.case.checks.map((text,i)=>{
+    const l=document.createElement("label"),s=document.createElement("select");
+    for(const [v,n] of [["","待核对"],["yes","满足"],["no","未满足"],["unknown","不确定"]]) s.add(new Option(n,v));
+    s.value=saved.checks?.[i]||"";l.append(text,s);return l;
+  }));
+  for(const k of ["verdict","error","note","first"]) $(k).value=saved[k]??"";
+  $("spotbox").hidden=!r.spot;$("jump").textContent="查看抽检步 "+r.spot;
+  $("quality").value=saved.spot?.result||"";
+  $("evidence").value=(saved.evidence||[]).join(", ");$("first").max=r.steps.length;
+  $("failure").hidden=saved.verdict!=="fail";showStep(0);
+}
+function leave(){return !editing||confirm("本条修改还未记录，确定放弃修改吗？")}
+function filter(){
+  list=rows.filter(r=>$("scope").value==="all"||r.selection);
+  if(!list.length){$("scope").value="all";list=rows}
+  if(list.length) openRow(list.find(r=>!labels.has(r.key))||list[0]);
+}
+$("scope").onchange=()=>{if(leave())filter();else $("scope").value=$("scope").value==="all"?"selected":"all"};
+$("picker").onchange=()=>{if(leave())openRow(byKey.get($("picker").value));else refresh()};
+for(const [id,dir] of [["prev",-1],["next",1]]) $(id).onclick=()=>{if(leave())openRow(list[list.indexOf(current)+dir])};
+$("left").onclick=()=>showStep(pos-1);$("right").onclick=()=>showStep(pos+1);
+$("seek").oninput=e=>showStep(Number(e.target.value)-1);
+$("close").onclick=zoomImage.onclick=()=>$("zoom").close();
+document.onkeydown=e=>{if(current&&!$("zoom").open&&!e.target.matches("input,select,textarea")&&["ArrowLeft","ArrowRight"].includes(e.key))showStep(pos+(e.key==="ArrowLeft"?-1:1))};
+document.querySelector("aside").oninput=()=>{editing=true;message("")};
+$("verdict").onchange=()=>{$("failure").hidden=$("verdict").value!=="fail"};
+const evidence=()=>[...new Set($("evidence").value.trim().split(/[,，\s]+/).filter(Boolean).map(Number))];
+$("jump").onclick=()=>showStep(current.spot-1);
+$("mark").onclick=()=>{$("evidence").value=[...new Set([...evidence(),pos+1])].join(", ");editing=true};
+$("save").onclick=()=>{
+  const verdict=$("verdict").value, checks=Array.from($("checks").querySelectorAll("select"),s=>s.value||"unknown");
+  const ev=evidence(),note=$("note").value.trim(),first=Number($("first").value),error=$("error").value;
+  const valid=n=>Number.isInteger(n)&&n>=1&&n<=current.steps.length;
+  if(!verdict)return message("请选择复核结论。");
+  if(!ev.every(valid))return message("证据步号超出范围。");
+  if(["pass","fail"].includes(verdict)&&!ev.some(n=>current.steps[n-1].before||current.steps[n-1].after))return message("请记入至少一个有截图的证据步号。");
+  if(verdict==="pass"&&!checks.every(v=>v==="yes"))return message("通过前须逐项确认所有条件。");
+  if(verdict==="fail"&&(!checks.includes("no")||!valid(first)||!error))return message("请标出未满足的条件、首个错误和步号。");
+  if(verdict!=="pass"&&!note)return message("请简述判定依据。");
+  const spot=current.spot&&$("quality").value?{step:current.spot,result:$("quality").value}:null;
+  labels.set(current.key,{verdict,checks,spot,evidence:ev,note,first:verdict==="fail"?first:null,error:verdict==="fail"?error:"",digest:current.digest});
+  dirty=true;editing=false;refresh();
+  const next=list.find(r=>!labels.has(r.key));if(next)openRow(next);else message("当前队列已完成，请导出标注。",true);
+};
+$("export").onclick=()=>{
+  if(editing)return message("请先记录当前修改。");
+  const a=document.createElement("a"),payload={run_id:data.run_id,labels:Object.fromEntries(labels)};
+  a.download=data.run+"-labels.json";a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);dirty=false;message("已请求导出，请核对下载文件。",true);
+};
+$("import").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  try{
+    if(editing)throw Error("请先记录当前修改。");
+    const file=JSON.parse(await e.target.files[0].text());
+    if(file.run_id!==data.run_id)throw Error("不属于本次运行。");
+    const entries=Object.entries(file.labels);
+    for(const [key,v] of entries){
+      if(!byKey.has(key)||byKey.get(key).digest!==v.digest||!Array.isArray(v.evidence))throw Error("轨迹不匹配 "+key);
+      if(labels.has(key)&&JSON.stringify(labels.get(key))!==JSON.stringify(v))throw Error("标注冲突 "+key);
+    }
+    for(const [key,v] of entries)labels.set(key,v);filter();message("已导入 "+entries.length+" 条标注。",true);
+  }catch(err){message("无法导入。"+err.message)}finally{e.target.value=""}
+};
+window.onbeforeunload=e=>{if(dirty||editing){e.preventDefault();e.returnValue=""}};
+if(rows.length)filter();else{$("empty").hidden=false;document.querySelector("main").hidden=true;$("import").disabled=$("export").disabled=true}
+</script>
+</html>

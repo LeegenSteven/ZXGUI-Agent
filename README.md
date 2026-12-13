@@ -16,3 +16,12 @@ python tasks/expanded/generate.py --template F01 F02 F03 F04 --variant football 
 ```
 
 在[任务集使用说明](tasks/expanded/README.md)中可查看分组文件、前置条件、评测方法以及如何添加自定义素材。原始任务和扩展任务分开存放，`run_tests.py` 的默认输入保持不变。
+
+## 轨迹采集与离线复核
+
+[采集和复核指南](trajectory/README.md)涵盖逐步截图与动作记录、规则过滤、按模板抽检、离线 HTML 标注、首错分析和配对复测。下面的命令只创建本地计划并预览进度，不会连接手机或调用模型。
+
+```bash
+python -m trajectory plan runs/pilot --case-id F02_football
+python -m trajectory collect runs/pilot v1
+```

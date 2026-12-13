@@ -426,28 +426,28 @@ class DeviceController:
         Returns:
             (success, error_message)
         """
-        error = None
+        ok = True
 
         try:
             if action == "CLICK":
                 point = params.get("point", [0, 0])
                 px, py = self._norm_to_pixel(point[0], point[1])
-                self.tap(px, py)
+                ok = self.tap(px, py)
 
             elif action == "SCROLL":
                 sp = params.get("start_point", [0, 0])
                 ep = params.get("end_point", [0, 0])
                 sx, sy = self._norm_to_pixel(sp[0], sp[1])
                 ex, ey = self._norm_to_pixel(ep[0], ep[1])
-                self.swipe(sx, sy, ex, ey)
+                ok = self.swipe(sx, sy, ex, ey)
 
             elif action == "TYPE":
                 text = params.get("text", "")
-                self.input_text(text)
+                ok = self.input_text(text)
 
             elif action == "OPEN":
                 app_name = params.get("app_name", "")
-                self.open_app(app_name)
+                ok = self.open_app(app_name)
 
             elif action == "COMPLETE":
                 pass
@@ -456,25 +456,25 @@ class DeviceController:
                 point = params.get("point", [0, 0])
                 duration = params.get("duration", 1000)
                 px, py = self._norm_to_pixel(point[0], point[1])
-                self.long_press(px, py, int(duration))
+                ok = self.long_press(px, py, int(duration))
 
             elif action == "DOUBLE_CLICK":
                 point = params.get("point", [0, 0])
                 px, py = self._norm_to_pixel(point[0], point[1])
-                self.double_click(px, py)
+                ok = self.double_click(px, py)
 
             elif action == "DRAG":
                 sp = params.get("start_point", [0, 0])
                 ep = params.get("end_point", [0, 0])
                 sx, sy = self._norm_to_pixel(sp[0], sp[1])
                 ex, ey = self._norm_to_pixel(ep[0], ep[1])
-                self.swipe(sx, sy, ex, ey, duration=500)
+                ok = self.swipe(sx, sy, ex, ey, duration=500)
 
             elif action == "BACK":
-                self.press_back()
+                ok = self.press_back()
 
             elif action == "HOME":
-                self.press_home()
+                ok = self.press_home()
 
             elif action == "WAIT":
                 seconds = params.get("seconds", 2)
@@ -484,6 +484,8 @@ class DeviceController:
                 error = f"未知动作类型: {action}"
                 return False, error
 
+            if not ok:
+                return False, f"设备未能执行 {action}"
             return True, None
 
         except Exception as e:
