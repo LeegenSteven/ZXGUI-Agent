@@ -1,0 +1,98 @@
+{
+  "seed_id": "step_onekey_A_0002",
+  "title": "从指定歌曲到歌手与专辑",
+  "app": "{platform}",
+  "split_key": "song",
+  "precondition": "核对两款音乐应用的曲库和版本。相同歌曲在两个 App 各测一次，开始前暂停旧播放。",
+  "variants": [
+    {
+      "key": "chengdu_qq",
+      "split": "dev",
+      "platform": "QQ音乐",
+      "artist": "赵雷",
+      "song": "成都"
+    },
+    {
+      "key": "chengdu_netease",
+      "split": "dev",
+      "platform": "网易云音乐",
+      "artist": "赵雷",
+      "song": "成都"
+    },
+    {
+      "key": "youheke_qq",
+      "split": "dev",
+      "platform": "QQ音乐",
+      "artist": "许嵩",
+      "song": "有何不可"
+    },
+    {
+      "key": "youheke_netease",
+      "split": "dev",
+      "platform": "网易云音乐",
+      "artist": "许嵩",
+      "song": "有何不可"
+    },
+    {
+      "key": "qifeng_qq",
+      "split": "holdout",
+      "platform": "QQ音乐",
+      "artist": "买辣椒也用券",
+      "song": "起风了"
+    },
+    {
+      "key": "qifeng_netease",
+      "split": "holdout",
+      "platform": "网易云音乐",
+      "artist": "买辣椒也用券",
+      "song": "起风了"
+    }
+  ],
+  "templates": [
+    {
+      "id": "M01",
+      "name": "匹配曲名和歌手",
+      "mode": "browse",
+      "max_steps": 20,
+      "instruction": "在{platform}搜索《{song}》，找到{artist}演唱的单曲。停在同时显示歌名和歌手的搜索结果列表，不要播放。",
+      "checks": [
+        "前台应用为{platform}，结果类型为单曲。",
+        "同一行同时显示《{song}》和{artist}，排除翻唱、伴奏和视频，未启动播放。"
+      ]
+    },
+    {
+      "id": "M02",
+      "name": "播放指定版本",
+      "mode": "browse",
+      "max_steps": 25,
+      "instruction": "在{platform}播放{artist}演唱的《{song}》，打开播放页，不要选现场版、伴奏或翻唱。",
+      "checks": [
+        "播放页曲名为《{song}》，歌手为{artist}，版本符合要求。",
+        "可见播放进度推进或暂停按钮，排除仅有搜索结果或此前播放的曲目。"
+      ],
+      "requires": "测试账户可完整播放目标版本。"
+    },
+    {
+      "id": "M03",
+      "name": "通过曲目定位所属专辑",
+      "mode": "browse",
+      "max_steps": 30,
+      "instruction": "在{platform}找到{artist}演唱的《{song}》录音室版，进入它所属的专辑，停在能看到这首歌的专辑曲目表。",
+      "checks": [
+        "记录选中歌曲对应的专辑名称，最终专辑与来源一致。",
+        "专辑曲目表能核对《{song}》与{artist}，歌单和搜索页均不算专辑。"
+      ]
+    },
+    {
+      "id": "M04",
+      "name": "从单曲跳转到歌手作品",
+      "mode": "browse",
+      "max_steps": 30,
+      "instruction": "在{platform}搜索《{song}》，从{artist}演唱的那条结果进入歌手主页，打开该歌手的专辑列表。",
+      "checks": [
+        "先出现《{song}》和{artist}的匹配结果，随后进入正确的歌手主页。",
+        "最终是{artist}的专辑列表，至少一个专辑名可见，不能停在该曲所属专辑的详情页。"
+      ]
+    }
+  ]
+}

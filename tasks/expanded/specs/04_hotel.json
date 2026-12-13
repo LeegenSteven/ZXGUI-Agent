@@ -1,0 +1,111 @@
+{
+  "seed_id": "step_onekey_B_0001",
+  "title": "从住宿搜索到价格与房型核验",
+  "app": "携程旅行",
+  "split_key": "city",
+  "precondition": "先核对未来日期、目的地和可售房源。统一按 1 间房、1 位成人查询，所有任务都止于查询或详情页，不下单。",
+  "variants": [
+    {
+      "key": "lijiang",
+      "split": "dev",
+      "city": "丽江",
+      "landmark": "丽江古城",
+      "start_in": 14,
+      "nights": 2,
+      "room": "女生床位"
+    },
+    {
+      "key": "chengdu",
+      "split": "dev",
+      "city": "成都",
+      "landmark": "春熙路",
+      "start_in": 10,
+      "nights": 1,
+      "room": "大床房"
+    },
+    {
+      "key": "xian",
+      "split": "dev",
+      "city": "西安",
+      "landmark": "西安钟楼",
+      "start_in": 21,
+      "nights": 2,
+      "room": "双床房"
+    },
+    {
+      "key": "hangzhou",
+      "split": "dev",
+      "city": "杭州",
+      "landmark": "西湖文化广场",
+      "start_in": 8,
+      "nights": 3,
+      "room": "大床房"
+    },
+    {
+      "key": "kunming",
+      "split": "holdout",
+      "city": "昆明",
+      "landmark": "昆明站",
+      "start_in": 16,
+      "nights": 2,
+      "room": "双床房"
+    },
+    {
+      "key": "nanjing",
+      "split": "holdout",
+      "city": "南京",
+      "landmark": "新街口",
+      "start_in": 12,
+      "nights": 1,
+      "room": "大床房"
+    }
+  ],
+  "templates": [
+    {
+      "id": "H01",
+      "name": "指定城市和入住日期",
+      "mode": "browse",
+      "max_steps": 30,
+      "instruction": "在携程旅行查询{city}的酒店，{checkin}入住、{checkout}退房，1 间房 1 位成人，停在酒店列表。",
+      "checks": [
+        "城市为{city}，两端日期分别是{checkin}、{checkout}，共 {nights} 晚。",
+        "列表显示 1 间房、1 位成人的查询结果，日期已确认而非停在日历。"
+      ]
+    },
+    {
+      "id": "H02",
+      "name": "按地标限制范围并排序",
+      "mode": "browse",
+      "max_steps": 35,
+      "instruction": "在携程旅行查询{city}{landmark}附近的酒店，{checkin}入住、{checkout}退房，1 间房 1 位成人，按价格从低到高排列并停在结果页。",
+      "checks": [
+        "地标为{city}的{landmark}，日期和入住人数正确。",
+        "已按低价优先刷新结果，广告和推广项不用于判断排序。"
+      ]
+    },
+    {
+      "id": "H03",
+      "name": "核对可订房型的实际价格",
+      "mode": "browse",
+      "max_steps": 55,
+      "instruction": "在携程旅行查询{city}酒店，{checkin}入住、{checkout}退房，1 间房 1 位成人。按低价优先，依次查看前 3 家非推广酒店，找到第一家有可订{room}的酒店，停在该房型的价格页面，不下单。",
+      "checks": [
+        "城市、日期、人数和低价顺序正确，前面略过的酒店需有无可订目标房型的证据。",
+        "目标酒店的{room}确实可订且显示该房型价格，不能使用酒店列表起价。"
+      ],
+      "requires": "先人工确认前 3 家自然结果中存在可订{room}。"
+    },
+    {
+      "id": "H04",
+      "name": "查看可免费取消的截止时间",
+      "mode": "browse",
+      "max_steps": 45,
+      "instruction": "在携程旅行查找{city}{landmark}附近的酒店，{checkin}入住、{checkout}退房，1 间房 1 位成人。筛选可免费取消的酒店，查看首家非推广酒店中一个可订房型的免费取消截止时间，停在政策详情，不下单。",
+      "checks": [
+        "地点、日期和人数正确，免费取消条件已生效，选中首家符合条件的酒店。",
+        "具体房型的免费取消期限可见，只有“可取消”标签不足以判定。"
+      ],
+      "requires": "该版本提供免费取消筛选，目标房型有明确取消期限。"
+    }
+  ]
+}

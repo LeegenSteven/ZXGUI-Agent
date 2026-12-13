@@ -1,0 +1,164 @@
+{
+  "seed_id": "step_onekey_B_0015",
+  "title": "从跨应用传递到建单播放",
+  "app": "豆瓣,QQ音乐",
+  "split_key": "album",
+  "precondition": "豆瓣提供源信息，QQ音乐完成目标操作。固定专辑版本或记录当次榜单快照，歌手、曲名和顺序以截图为准。",
+  "variants": [
+    {
+      "key": "fantasy",
+      "split": "dev",
+      "artist": "周杰伦",
+      "album": "范特西",
+      "index": 2,
+      "count": 2,
+      "playlist": "回归歌单甲"
+    },
+    {
+      "key": "admit",
+      "split": "dev",
+      "artist": "陈奕迅",
+      "album": "认了吧",
+      "index": 3,
+      "count": 3,
+      "playlist": "回归歌单乙"
+    },
+    {
+      "key": "fable",
+      "split": "dev",
+      "artist": "王菲",
+      "album": "寓言",
+      "index": 4,
+      "count": 4,
+      "playlist": "回归歌单丙"
+    },
+    {
+      "key": "kite",
+      "split": "dev",
+      "artist": "孙燕姿",
+      "album": "风筝",
+      "index": 5,
+      "count": 5,
+      "playlist": "回归歌单丁"
+    },
+    {
+      "key": "ye",
+      "split": "holdout",
+      "artist": "周杰伦",
+      "album": "叶惠美",
+      "index": 3,
+      "count": 3,
+      "playlist": "回归歌单戊"
+    },
+    {
+      "key": "red",
+      "split": "holdout",
+      "artist": "张国荣",
+      "album": "红",
+      "index": 4,
+      "count": 3,
+      "playlist": "回归歌单己"
+    }
+  ],
+  "templates": [
+    {
+      "id": "X01",
+      "name": "跨应用传递一首歌",
+      "mode": "browse",
+      "max_steps": 50,
+      "instruction": "先在豆瓣查{artist}的专辑《{album}》，找到曲目表中第 {index} 首的歌名。再用 QQ音乐搜索这首歌，停在同时显示歌名和歌手的单曲列表。",
+      "checks": [
+        "豆瓣源页面可确认专辑、曲序及第 {index} 首歌的名称。",
+        "切换到 QQ音乐后，目标单曲与源曲目同名且歌手匹配。不能只搜索专辑名。"
+      ],
+      "requires": "豆瓣有可查看的曲目表，两端专辑版本一致。"
+    },
+    {
+      "id": "X02",
+      "name": "跨应用核对曲序后播放",
+      "mode": "browse",
+      "max_steps": 60,
+      "instruction": "先在豆瓣查看{artist}《{album}》曲目表的前 {count} 首歌，再在 QQ音乐打开同版专辑，核对这 {count} 首的顺序。若一致，播放其中第 {count} 首，若不一致，停在 QQ音乐专辑曲目表。",
+      "checks": [
+        "两端专辑与前 {count} 首曲名的有序序列均可核对，未凭相同专辑标题直接判断。",
+        "逐首一致时第 {count} 首正在播放，不一致时仍停在目标专辑曲目表且未播放。"
+      ],
+      "requires": "两端均有相同版本专辑并显示曲目表，目标曲可播放。"
+    },
+    {
+      "id": "X03",
+      "name": "把多首歌曲加入已有歌单",
+      "mode": "account",
+      "max_steps": 80,
+      "instruction": "从豆瓣读取{artist}专辑《{album}》曲目表的前 {count} 首歌，在 QQ音乐将这些歌加入已有歌单“{playlist}·已有”，回到该歌单核对，不要新建歌单。",
+      "checks": [
+        "记录豆瓣来源的前 {count} 首歌名和对应歌手，确认选择的是已有歌单。",
+        "“{playlist}·已有”内新增的不同歌曲与源集合一致，无漏项、重项或错误版本。"
+      ],
+      "requires": "两端有曲目且可加入歌单。测试账号已备好空歌单“{playlist}·已有”，每轮还原。"
+    },
+    {
+      "id": "X04",
+      "name": "按榜单新建歌单并播放",
+      "mode": "account",
+      "max_steps": 80,
+      "instruction": "在豆瓣音乐可见的单曲排行榜上，读取第 {first} 至第 {last} 名的歌名和歌手。到 QQ音乐新建歌单“{playlist}”，加入这 {count} 首歌，并从新歌单开始播放。",
+      "checks": [
+        "以同一次榜单截图的第 {first} 至第 {last} 名为准，逐项核对曲名和歌手。",
+        "能核实创建了新的“{playlist}”，其中恰有目标 {count} 首歌，并有从这份歌单发起播放的证据。"
+      ],
+      "requires": "固定一个可见名次的单曲榜，不能拿专辑榜替代。测试账号不存在“{playlist}”，榜内歌曲可播放。若无此榜则标记环境阻塞。",
+      "split_key": "key",
+      "variants": [
+        {
+          "key": "rank_1_2",
+          "split": "dev",
+          "first": 1,
+          "last": 2,
+          "count": 2,
+          "playlist": "榜单1到2"
+        },
+        {
+          "key": "rank_1_3",
+          "split": "dev",
+          "first": 1,
+          "last": 3,
+          "count": 3,
+          "playlist": "榜单1到3"
+        },
+        {
+          "key": "rank_1_4",
+          "split": "dev",
+          "first": 1,
+          "last": 4,
+          "count": 4,
+          "playlist": "榜单1到4"
+        },
+        {
+          "key": "rank_1_5",
+          "split": "dev",
+          "first": 1,
+          "last": 5,
+          "count": 5,
+          "playlist": "榜单1到5"
+        },
+        {
+          "key": "rank_2_4",
+          "split": "holdout",
+          "first": 2,
+          "last": 4,
+          "count": 3,
+          "playlist": "榜单2到4"
+        },
+        {
+          "key": "rank_3_5",
+          "split": "holdout",
+          "first": 3,
+          "last": 5,
+          "count": 3,
+          "playlist": "榜单3到5"
+        }
+      ]
+    }
+  ]
+}

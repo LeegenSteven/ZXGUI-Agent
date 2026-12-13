@@ -1,0 +1,99 @@
+{
+  "seed_id": "step_onekey_B_0022",
+  "title": "从公交路线到换乘和时刻表",
+  "app": "高德地图",
+  "split_key": "city",
+  "precondition": "核对起终点所在城市，不使用默认当前位置。以本次查询返回的公共交通方案为准，不启动实时导航。",
+  "variants": [
+    {
+      "key": "shanghai",
+      "split": "dev",
+      "city": "上海",
+      "origin": "上海虹桥火车站",
+      "destination": "外滩"
+    },
+    {
+      "key": "beijing",
+      "split": "dev",
+      "city": "北京",
+      "origin": "北京南站",
+      "destination": "颐和园东宫门"
+    },
+    {
+      "key": "chengdu",
+      "split": "dev",
+      "city": "成都",
+      "origin": "成都东站",
+      "destination": "成都大熊猫繁育研究基地南门"
+    },
+    {
+      "key": "guangzhou",
+      "split": "dev",
+      "city": "广州",
+      "origin": "广州南站",
+      "destination": "广州塔"
+    },
+    {
+      "key": "wuhan",
+      "split": "holdout",
+      "city": "武汉",
+      "origin": "汉口站",
+      "destination": "黄鹤楼公园南门"
+    },
+    {
+      "key": "hangzhou",
+      "split": "holdout",
+      "city": "杭州",
+      "origin": "杭州东站",
+      "destination": "灵隐寺"
+    }
+  ],
+  "templates": [
+    {
+      "id": "R01",
+      "name": "查看公共交通备选方案",
+      "mode": "browse",
+      "max_steps": 30,
+      "instruction": "在高德地图查询{city}从{origin}到{destination}的公共交通路线，停在公交或地铁方案列表。",
+      "checks": [
+        "起终点分别是{city}{origin}和{destination}，未使用设备当前位置。",
+        "出行模式为公共交通，能看到线路名称和预计用时。"
+      ]
+    },
+    {
+      "id": "R02",
+      "name": "按最少换乘查看首班车",
+      "mode": "browse",
+      "max_steps": 50,
+      "instruction": "在高德地图查询{city}{origin}到{destination}的公交或地铁路线，按少换乘优先，打开首个推荐方案，查看第一段公共交通在上车站对应方向的首班车时间。",
+      "checks": [
+        "路线方向正确，按少换乘优先选中首个方案，记录第一段线路、上车站和方向。",
+        "时间对应所选线路在该站该方向的首班车，不能用下一班预计到站时间或末班车代替。"
+      ],
+      "requires": "可查看少换乘偏好及第一段公共交通的站点时刻表。"
+    },
+    {
+      "id": "R03",
+      "name": "比较方案中的步行距离",
+      "mode": "browse",
+      "max_steps": 45,
+      "instruction": "在高德地图查询{city}从{origin}到{destination}的公共交通路线，比较默认列表前 3 个方案的总步行距离，打开步行最少的方案，同距选靠前者。",
+      "checks": [
+        "按默认顺序记录前三个方案的总步行距离，统一为米，不使用整条路线总长。",
+        "选中步行距离最短的方案，展开详情，路线和起终点一致。"
+      ],
+      "requires": "默认有 3 个方案且可获取每个方案的总步行距离。"
+    },
+    {
+      "id": "R04",
+      "name": "切换返程方向",
+      "mode": "browse",
+      "max_steps": 40,
+      "instruction": "在高德地图先查询{city}从{origin}到{destination}的公共交通路线，再交换起终点，查看返程首个方案的第一段乘车线路和上车站。",
+      "checks": [
+        "先有从{origin}出发的去程方案，交换后从{destination}返回{origin}。",
+        "返程保持公共交通模式，首个方案的第一段线路与上车站可见。"
+      ]
+    }
+  ]
+}

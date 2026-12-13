@@ -1,0 +1,106 @@
+{
+  "seed_id": "step_onekey_B_0012",
+  "title": "从课程评分判断到批量加入清单",
+  "app": "得到",
+  "split_key": "topic",
+  "precondition": "先确认课程有可见的数值评分，并核对测试版本中“学习清单”的实际名称与用途。这里把清单操作与普通收藏分开验收。",
+  "variants": [
+    {
+      "key": "ai",
+      "split": "dev",
+      "topic": "人工智能",
+      "threshold": "4.7",
+      "count": 2,
+      "list_name": "测试清单甲"
+    },
+    {
+      "key": "history",
+      "split": "dev",
+      "topic": "中国历史",
+      "threshold": "4.8",
+      "count": 3,
+      "list_name": "测试清单乙"
+    },
+    {
+      "key": "psychology",
+      "split": "dev",
+      "topic": "心理学",
+      "threshold": "4.6",
+      "count": 4,
+      "list_name": "测试清单丙"
+    },
+    {
+      "key": "speech",
+      "split": "dev",
+      "topic": "表达与沟通",
+      "threshold": "4.5",
+      "count": 2,
+      "list_name": "测试清单丁"
+    },
+    {
+      "key": "economics",
+      "split": "holdout",
+      "topic": "经济学",
+      "threshold": "4.7",
+      "count": 3,
+      "list_name": "测试清单戊"
+    },
+    {
+      "key": "management",
+      "split": "holdout",
+      "topic": "管理学",
+      "threshold": "4.6",
+      "count": 2,
+      "list_name": "测试清单己"
+    }
+  ],
+  "templates": [
+    {
+      "id": "K01",
+      "name": "限定搜索结果类型",
+      "mode": "browse",
+      "max_steps": 25,
+      "instruction": "在得到搜索“{topic}”，只看课程类结果，停在课程列表，不要进入电子书或听书栏目。",
+      "checks": [
+        "搜索词为“{topic}”，结果类型为课程。",
+        "可见课程标题与讲师等身份信息，未混用电子书、文章或听书。"
+      ]
+    },
+    {
+      "id": "K02",
+      "name": "严格判断评分阈值",
+      "mode": "browse",
+      "max_steps": 40,
+      "instruction": "在得到搜索“{topic}”相关课程，按默认顺序打开第一门有数值评分且严格高于 {threshold} 分的课程，停在显示课程名称和评分的页面。",
+      "checks": [
+        "核对前序候选，忽略无数值评分的课程，分数等于 {threshold} 时不算合格。",
+        "打开首个合格候选，课程名称与实际评分可核对。"
+      ],
+      "requires": "存在至少一门严格高于 {threshold} 分的课程。"
+    },
+    {
+      "id": "K03",
+      "name": "加入已有的指定清单",
+      "mode": "account",
+      "max_steps": 50,
+      "instruction": "在得到搜索“{topic}”课程，将第一门评分高于 {threshold} 分的课程加入已有的学习清单“{list_name}·单门”，打开这份清单核对结果，不要购买。",
+      "checks": [
+        "目标课程符合“{topic}”且评分严格大于 {threshold}，记录课程名称。",
+        "在“{list_name}·单门”内看见目标课程，普通收藏、勾选未确认或加入其他清单均不算。"
+      ],
+      "requires": "测试账号已建空清单“{list_name}·单门”，至少一门合格课程可免费加入。"
+    },
+    {
+      "id": "K04",
+      "name": "批量添加并按不同课程计数",
+      "mode": "account",
+      "max_steps": 80,
+      "instruction": "在得到搜索“{topic}”课程，把 {count} 门评分严格高于 {threshold} 分的不同课程加入已有学习清单“{list_name}·多门”。打开清单核对，不能重复计数，不要购买。",
+      "checks": [
+        "逐项记录 {count} 门不同课程的名称及评分，均高于 {threshold}。仅找到候选不计入已添加。",
+        "“{list_name}·多门”的最终内容新增了全部 {count} 门不同课程，无错加，重复条目只计一次。"
+      ],
+      "requires": "测试账号已建空清单“{list_name}·多门”。确认至少有 {count} 门合格且可免费加入的课程，每轮还原空清单。"
+    }
+  ]
+}

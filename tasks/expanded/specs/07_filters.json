@@ -1,0 +1,98 @@
+{
+  "seed_id": "step_onekey_B_0007",
+  "title": "从复合筛选到修改与复用条件",
+  "app": "哔哩哔哩",
+  "split_key": "topic",
+  "precondition": "确认当前客户端提供对应的时长、时间和排序选项，记录选项在本版本中的等价文案。每次测试前清除上次筛选。",
+  "variants": [
+    {
+      "key": "football",
+      "split": "dev",
+      "topic": "足球",
+      "period": "最近一周",
+      "duration": "0–10 分钟"
+    },
+    {
+      "key": "cat",
+      "split": "dev",
+      "topic": "猫咪",
+      "period": "最近一天",
+      "duration": "0–10 分钟"
+    },
+    {
+      "key": "cooking",
+      "split": "dev",
+      "topic": "家常菜",
+      "period": "最近一周",
+      "duration": "0–10 分钟"
+    },
+    {
+      "key": "news",
+      "split": "dev",
+      "topic": "科技资讯",
+      "period": "最近一个月",
+      "duration": "10–30 分钟"
+    },
+    {
+      "key": "basketball",
+      "split": "holdout",
+      "topic": "篮球",
+      "period": "最近一天",
+      "duration": "0–10 分钟"
+    },
+    {
+      "key": "travel",
+      "split": "holdout",
+      "topic": "旅行 vlog",
+      "period": "最近一个月",
+      "duration": "10–30 分钟"
+    }
+  ],
+  "templates": [
+    {
+      "id": "F01",
+      "name": "同时应用三个条件",
+      "mode": "browse",
+      "max_steps": 35,
+      "instruction": "在哔哩哔哩搜索“{topic}”，按播放量从高到低排序，筛选{period}发布、时长 {duration}的视频，停在筛选生效后的列表。",
+      "checks": [
+        "“{topic}”的播放量降序、{period}和 {duration}三项均已选中。",
+        "确认或自动应用后列表已更新，不能仅停在尚未生效的筛选面板。"
+      ]
+    },
+    {
+      "id": "F02",
+      "name": "撤销一项并保留另外两项",
+      "mode": "browse",
+      "max_steps": 45,
+      "instruction": "在哔哩哔哩搜索“{topic}”，先应用播放量降序、{period}发布和时长 {duration}三项条件。然后只把发布时间改回不限，停在更新后的列表。",
+      "checks": [
+        "先有三项均生效的证据，再出现撤销发布时间限制的操作。",
+        "最终时间不限，播放量降序和 {duration}时长限制仍保留，不能全部重置。"
+      ]
+    },
+    {
+      "id": "F03",
+      "name": "更改排序并核对首条结果",
+      "mode": "browse",
+      "max_steps": 45,
+      "instruction": "在哔哩哔哩搜索“{topic}”，先按播放量排序并限制时长为 {duration}，再保留时长限制改为最新发布，打开新列表中首条非广告普通视频。",
+      "checks": [
+        "先按播放量排序，再切为最新发布，时长都限制在 {duration}。",
+        "根据更新后的列表核对首条非广告普通视频标题和作者，实际打开同一条。"
+      ]
+    },
+    {
+      "id": "F04",
+      "name": "按作者去重选择候选",
+      "mode": "browse",
+      "max_steps": 50,
+      "instruction": "在哔哩哔哩搜索“{topic}”，筛选{period}发布、时长 {duration}的视频并按播放量降序排列。记住首条普通视频的作者，再往下找到第一条作者不同的普通视频并打开，忽略广告。",
+      "checks": [
+        "筛选条件、首条普通视频作者及后续候选顺序均可核对。",
+        "打开的是首个与第一条作者不同的普通视频，不能简单地总选第二条。"
+      ],
+      "requires": "筛选结果中至少有两位不同作者。"
+    }
+  ]
+}

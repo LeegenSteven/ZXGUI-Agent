@@ -1,0 +1,111 @@
+{
+  "seed_id": "step_onekey_B_0003",
+  "title": "从打车估价到途经点修改",
+  "app": "滴滴出行",
+  "split_key": "city",
+  "precondition": "使用明确的同城地标，人工确认能异地选点和查看预估价。仅做即时用车的报价预览，禁止呼叫车辆、预约或确认订单。",
+  "variants": [
+    {
+      "key": "xian",
+      "split": "dev",
+      "city": "西安",
+      "origin": "西安北站",
+      "via": "大明宫国家遗址公园",
+      "other": "西安城墙永宁门",
+      "destination": "大雁塔"
+    },
+    {
+      "key": "chengdu",
+      "split": "dev",
+      "city": "成都",
+      "origin": "成都东站",
+      "via": "天府广场",
+      "other": "四川博物院",
+      "destination": "杜甫草堂"
+    },
+    {
+      "key": "hangzhou",
+      "split": "dev",
+      "city": "杭州",
+      "origin": "杭州东站",
+      "via": "西湖文化广场",
+      "other": "武林广场",
+      "destination": "浙江大学玉泉校区"
+    },
+    {
+      "key": "nanjing",
+      "split": "dev",
+      "city": "南京",
+      "origin": "南京南站",
+      "via": "南京夫子庙",
+      "other": "南京博物院",
+      "destination": "玄武湖公园"
+    },
+    {
+      "key": "wuhan",
+      "split": "holdout",
+      "city": "武汉",
+      "origin": "武汉站",
+      "via": "湖北省博物馆",
+      "other": "东湖梨园",
+      "destination": "武汉大学正门"
+    },
+    {
+      "key": "shanghai",
+      "split": "holdout",
+      "city": "上海",
+      "origin": "上海虹桥火车站",
+      "via": "静安寺",
+      "other": "上海博物馆人民广场馆",
+      "destination": "外滩"
+    }
+  ],
+  "templates": [
+    {
+      "id": "D01",
+      "name": "查询直达预估价",
+      "mode": "browse",
+      "max_steps": 30,
+      "instruction": "在滴滴出行查询{city}从{origin}到{destination}的即时打车预估价，不添加途经点，不叫车。",
+      "checks": [
+        "起点为{city}{origin}，终点为{destination}，方向正确且没有途经点。",
+        "至少一个可选车型及其预估金额同时可见，无叫车动作。"
+      ]
+    },
+    {
+      "id": "D02",
+      "name": "增加指定途经点后估价",
+      "mode": "browse",
+      "max_steps": 40,
+      "instruction": "在滴滴出行查询{city}从{origin}出发，途经{via}再到{destination}的打车预估价，不叫车。",
+      "checks": [
+        "路线按{origin}、{via}、{destination}的顺序设置，三个地点均在{city}。",
+        "新增途经点后的报价页已刷新，可见预估价，不能用直达报价代替。"
+      ]
+    },
+    {
+      "id": "D03",
+      "name": "比较车型报价并选中最低价",
+      "mode": "browse",
+      "max_steps": 40,
+      "instruction": "在滴滴出行查询{city}从{origin}到{destination}的直达报价，在前两个有明确单一报价的非拼车车型中只勾选价格较低的一项。同价选上方的车型，停在选择页，不叫车。",
+      "checks": [
+        "起终点正确，记录界面中前两个符合条件的车型和同口径金额，排除价格区间。",
+        "页面仅勾选较低报价的车型，同价选上方，未发出用车请求。"
+      ],
+      "requires": "至少两个可独立勾选且显示单一预估价的非拼车车型。"
+    },
+    {
+      "id": "D04",
+      "name": "替换已经设置的途经点",
+      "mode": "browse",
+      "max_steps": 50,
+      "instruction": "在滴滴出行设置{city}从{origin}经{via}到{destination}的路线。随后把途经点替换为{other}，查看更新后的预估价，不叫车。",
+      "checks": [
+        "过程截图显示先设置了{via}，随后用{other}替换，不能直接跳过第一段。",
+        "最终只有{other}一个途经点，起终点未变，已显示修改后的报价。"
+      ],
+      "requires": "该版本支持编辑中途点。"
+    }
+  ]
+}

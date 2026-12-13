@@ -1,0 +1,100 @@
+{
+  "seed_id": "step_onekey_A_0003",
+  "title": "从定位剧集到评论区交互",
+  "app": "爱奇艺",
+  "split_key": "show",
+  "precondition": "先确认该剧及指定集数可访问，评论区可用。所有任务都禁止发布、点赞和回复。",
+  "variants": [
+    {
+      "key": "kuangbiao",
+      "split": "dev",
+      "show": "狂飙",
+      "episode": 1,
+      "comment": "第一集的节奏很紧凑。"
+    },
+    {
+      "key": "renshi",
+      "split": "dev",
+      "show": "人世间",
+      "episode": 2,
+      "comment": "这一集的细节值得回看。"
+    },
+    {
+      "key": "yinsi",
+      "split": "dev",
+      "show": "隐秘的角落",
+      "episode": 1,
+      "comment": "开场的镜头很有悬念。"
+    },
+    {
+      "key": "chenmo",
+      "split": "dev",
+      "show": "沉默的真相",
+      "episode": 3,
+      "comment": "这集的线索很有意思。"
+    },
+    {
+      "key": "jingcha",
+      "split": "holdout",
+      "show": "警察荣誉",
+      "episode": 1,
+      "comment": "第一集的人物很鲜活。"
+    },
+    {
+      "key": "qing",
+      "split": "holdout",
+      "show": "卿卿日常",
+      "episode": 2,
+      "comment": "这段对话很有趣。"
+    }
+  ],
+  "templates": [
+    {
+      "id": "C01",
+      "name": "定位指定剧集的评论",
+      "mode": "browse",
+      "max_steps": 30,
+      "instruction": "在爱奇艺打开电视剧《{show}》第 {episode} 集，进入这集的评论区，停在评论列表。",
+      "checks": [
+        "核对《{show}》正片和第 {episode} 集，不能是预告片、剪辑或解说。",
+        "评论列表已展开且有评论内容，弹幕列表不算评论区。"
+      ]
+    },
+    {
+      "id": "C02",
+      "name": "切换评论排序方式",
+      "mode": "browse",
+      "max_steps": 35,
+      "instruction": "在爱奇艺打开《{show}》第 {episode} 集的评论区，切换为按最新发布排序，停在排序后的列表。",
+      "checks": [
+        "确认剧名、集数和评论区。",
+        "最新排序已选中，列表可见且已刷新，未只展开排序菜单。"
+      ],
+      "requires": "当前版本支持按最新排序。"
+    },
+    {
+      "id": "C03",
+      "name": "展开一条评论的回复",
+      "mode": "browse",
+      "max_steps": 35,
+      "instruction": "在爱奇艺《{show}》第 {episode} 集评论区，找到第一条有回复的普通评论，展开它的楼中楼回复。",
+      "checks": [
+        "列表顺序能确认所选父评论是首条显示有回复的普通评论。",
+        "回复页或展开区域与该父评论对应，至少一条子回复可见。"
+      ],
+      "requires": "该集至少有一条带公开回复的评论。"
+    },
+    {
+      "id": "C04",
+      "name": "填写评论草稿",
+      "mode": "draft",
+      "max_steps": 35,
+      "instruction": "进入爱奇艺《{show}》第 {episode} 集的评论区，新建一条顶层评论草稿，输入“{comment}”后停在编辑框。不要发送或发布。",
+      "checks": [
+        "正确剧集的顶层评论框内完整显示“{comment}”，不是回复其他用户。",
+        "未触发发送或发布，评论仍在编辑区。"
+      ],
+      "requires": "仅在允许测试的账号上运行。开始前确保草稿为空，结束后人工清理。"
+    }
+  ]
+}

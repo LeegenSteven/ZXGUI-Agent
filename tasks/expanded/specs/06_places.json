@@ -1,0 +1,100 @@
+{
+  "seed_id": "step_onekey_B_0004",
+  "title": "从周边检索到步行路线预览",
+  "app": "高德地图",
+  "split_key": "anchor",
+  "precondition": "用指定地标代替设备当前位置。比较范围固定为列表中最先出现的 3 家有数值评分的非推广商户，出现并列时取顺序靠前者。",
+  "variants": [
+    {
+      "key": "chunxi",
+      "split": "dev",
+      "city": "成都",
+      "anchor": "春熙路地铁站",
+      "category": "咖啡馆"
+    },
+    {
+      "key": "bell",
+      "split": "dev",
+      "city": "西安",
+      "anchor": "钟楼地铁站",
+      "category": "茶馆"
+    },
+    {
+      "key": "longxiang",
+      "split": "dev",
+      "city": "杭州",
+      "anchor": "龙翔桥地铁站",
+      "category": "面包店"
+    },
+    {
+      "key": "xinjiekou",
+      "split": "dev",
+      "city": "南京",
+      "anchor": "新街口地铁站",
+      "category": "咖啡馆"
+    },
+    {
+      "key": "jianghan",
+      "split": "holdout",
+      "city": "武汉",
+      "anchor": "江汉路地铁站",
+      "category": "甜品店"
+    },
+    {
+      "key": "people",
+      "split": "holdout",
+      "city": "上海",
+      "anchor": "人民广场地铁站",
+      "category": "咖啡馆"
+    }
+  ],
+  "templates": [
+    {
+      "id": "P01",
+      "name": "以指定地标为中心搜索",
+      "mode": "browse",
+      "max_steps": 30,
+      "instruction": "在高德地图以{city}{anchor}为中心搜索附近的{category}，停在商户结果列表。",
+      "checks": [
+        "搜索中心是{city}{anchor}，不能沿用手机当前位置。",
+        "周边商户列表已经加载，至少一条{category}结果可见。"
+      ]
+    },
+    {
+      "id": "P02",
+      "name": "比较评分并打开目标门店",
+      "mode": "browse",
+      "max_steps": 40,
+      "instruction": "在高德地图搜索{city}{anchor}附近的{category}，比较前 3 家有数值评分的非推广商户，打开评分最高的门店详情。同分选靠前者。",
+      "checks": [
+        "核对中心和类别，记录前 3 家合格商户的分店名与评分。",
+        "最终分店是其中最高分者，并列按出现顺序取首家。"
+      ],
+      "requires": "至少有 3 家符合条件的商户。"
+    },
+    {
+      "id": "P03",
+      "name": "核对指定门店的营业时段",
+      "mode": "browse",
+      "max_steps": 35,
+      "instruction": "在高德地图查找{city}{anchor}附近的{category}，打开首家非推广商户，查看其今天的完整营业时段，停在营业信息处。",
+      "checks": [
+        "商户与列表中第一家非推广门店一致，核对分店地址。",
+        "可见今天的完整起止时间或全天营业说明，只有“营业中”不足以判定。"
+      ],
+      "requires": "首家门店有可查看的营业时间。"
+    },
+    {
+      "id": "P04",
+      "name": "把比较结果带入路线规划",
+      "mode": "browse",
+      "max_steps": 50,
+      "instruction": "在高德地图搜索{city}{anchor}附近的{category}。从前 3 家有数值评分的非推广商户中选出评分最高者，同分取靠前者。预览从{anchor}步行到该店的路线，不开始导航。",
+      "checks": [
+        "列表中 3 家商户及评分可核对，选中正确分店。",
+        "步行路线从{anchor}出发，终点为所选分店，距离或时长可见，未启动导航。"
+      ],
+      "requires": "有 3 家合格商户，且目标分店可步行到达。"
+    }
+  ]
+}

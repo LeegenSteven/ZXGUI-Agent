@@ -1,0 +1,92 @@
+{
+  "seed_id": "step_onekey_A_0009",
+  "title": "从视频检索到播放器控制",
+  "app": "哔哩哔哩",
+  "split_key": "topic",
+  "precondition": "确认查询有普通视频结果。以下排名均按当次界面顺序，忽略广告、直播、合集卡片和置顶推荐。",
+  "variants": [
+    {
+      "key": "python",
+      "split": "dev",
+      "topic": "Python 入门教程",
+      "percent": 30
+    },
+    {
+      "key": "guitar",
+      "split": "dev",
+      "topic": "吉他入门",
+      "percent": 40
+    },
+    {
+      "key": "bread",
+      "split": "dev",
+      "topic": "面包烘焙教程",
+      "percent": 50
+    },
+    {
+      "key": "sketch",
+      "split": "dev",
+      "topic": "素描基础教程",
+      "percent": 60
+    },
+    {
+      "key": "photo",
+      "split": "holdout",
+      "topic": "手机摄影教程",
+      "percent": 25
+    },
+    {
+      "key": "excel",
+      "split": "holdout",
+      "topic": "Excel 函数教程",
+      "percent": 45
+    }
+  ],
+  "templates": [
+    {
+      "id": "V01",
+      "name": "进入视频结果列表",
+      "mode": "browse",
+      "max_steps": 20,
+      "instruction": "在哔哩哔哩搜索“{topic}”，停在视频搜索结果列表，不要点开视频。",
+      "checks": [
+        "检索词为“{topic}”，已经提交查询。",
+        "可见相关视频标题和作者，未停在联想词页面，也未进入视频详情。"
+      ]
+    },
+    {
+      "id": "V02",
+      "name": "按播放量选择并播放",
+      "mode": "browse",
+      "max_steps": 30,
+      "instruction": "在哔哩哔哩搜索“{topic}”，按播放量从高到低排序，播放排序后的第一条普通视频，跳过广告和直播。",
+      "checks": [
+        "确认“{topic}”的播放量降序已生效，记录首条有效结果的标题和作者。",
+        "打开的视频与该条目一致，播放器有播放证据。仅打开排序面板不算生效。"
+      ]
+    },
+    {
+      "id": "V03",
+      "name": "沿视频来源找到作者",
+      "mode": "browse",
+      "max_steps": 35,
+      "instruction": "在哔哩哔哩搜索“{topic}”，从播放量排序后的第一条普通视频进入 UP 主主页，打开其视频投稿列表。",
+      "checks": [
+        "能根据排序结果确定第一条非广告普通视频及 UP 主。",
+        "主页作者与来源一致，视频投稿列表可见，未停在视频评论区或关注列表。"
+      ]
+    },
+    {
+      "id": "V04",
+      "name": "调整视频进度并暂停",
+      "mode": "browse",
+      "max_steps": 40,
+      "instruction": "在哔哩哔哩搜索“{topic}”，打开按播放量排序后的第一条普通视频，将当前分集的播放进度调到约 {percent}%，然后暂停。",
+      "checks": [
+        "核对排序、视频身份和当前分集，排除广告。",
+        "暂停后的当前时间除以本分集总时长接近 {percent}%，允许偏差 5 个百分点，并有暂停状态的证据。"
+      ],
+      "requires": "目标视频可拖动进度条，当前分集时长至少 1 分钟。"
+    }
+  ]
+}
